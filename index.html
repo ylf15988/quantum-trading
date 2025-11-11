@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>量子交易平台</title>
+  <style>
+    /* 所有CSS样式完全保持不变 */
+    *{box-sizing:border-box;margin:0;padding:0;font-family:PingFang SC,Microsoft YaHei}
+    html,body{height:100%;overflow-x:hidden;background:#0f1620;color:#fff}
+    :root{--primary:#0ff;--accent:#3f51b5;--glass:rgba(20,25,40,.65)}
+    .hidden{display:none!important}
+    .container{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:60px}
+    .header{text-align:center;padding:16px 0;font-weight:700;font-size:18px;background:rgba(0,0,0,.3);border-bottom:1px solid rgba(255,255,255,.1);position:sticky;top:0;z-index:100}
+    .card{background:var(--glass);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px;margin:15px;box-shadow:inset 0 0 20px rgba(0,255,255,.08),0 0 25px rgba(0,0,0,.4)}
+    .btn{width:100%;padding:13px;border:none;border-radius:30px;background:linear-gradient(90deg,#00ffff 0%,#007aff 100%);color:#fff;font-weight:600;cursor:pointer;transition:.3s;margin:5px 0}
+    .btn:hover{transform:translateY(-2px);box-shadow:0 5px 15px rgba(0,255,255,.4)}
+    .btn-secondary{background:linear-gradient(90deg,#ff00ff 0%,#ff5500 100%)}
+    .btn-danger{background:linear-gradient(90deg,#ff0000 0%,#ff5500 100%)}
+    .form-input{width:100%;padding:12px 14px;margin:8px 0 14px;border:none;border-radius:10px;background:rgba(255,255,255,.08);color:#fff;font-size:15px}
+    .form-input:focus{outline:none;border:1px solid #0ff;box-shadow:0 0 10px rgba(0,255,255,.4)}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:rgba(20,25,40,.9);border-top:1px solid rgba(255,255,255,.1);backdrop-filter:blur(12px);z-index:1000}
+    .nav-item{flex:1;text-align:center;padding:8px 0;color:#ccc;font-size:12px;transition:.25s;cursor:pointer}
+    .nav-item.active{color:#0ff;text-shadow:0 0 8px #0ff}
+    .page{display:none;animation:fadeIn .4s ease}
+    .page.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+    .product-item{display:flex;justify-content:space-between;align-items:center;padding:15px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .product-name{font-weight:bold;font-size:16px}
+    .product-price{font-size:18px;margin:5px 0;font-weight:bold}
+    .product-change.up{color:#0f0}
+    .product-change.down{color:#f00}
+    .trade-buttons{display:flex;gap:10px}
+    .trade-btn{padding:8px 15px;border:none;border-radius:5px;color:#fff;cursor:pointer;font-weight:bold}
+    .buy-up{background:#00a000}
+    .buy-down{background:#c00000}
+    .chart-container{height:200px;background:rgba(0,0,0,.3);border-radius:10px;margin:15px 0;display:flex;align-items:center;justify-content:center;color:#ccc}
+    .time-options{display:flex;gap:10px;margin:15px 0}
+    .time-option{flex:1;padding:10px;text-align:center;background:rgba(255,255,255,.1);border-radius:5px;cursor:pointer}
+    .time-option.active{background:var(--primary);color:#000;font-weight:bold}
+    .trade-actions{display:flex;gap:10px;margin-top:15px}
+    .trade-action{flex:1;padding:15px;border:none;border-radius:10px;font-size:18px;font-weight:bold;cursor:pointer}
+    .trade-buy{background:#00a000}
+    .trade-sell{background:#c00000}
+    .amount-options{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}
+    .amount-option{flex:1;padding:10px;text-align:center;background:rgba(255,255,255,.1);border-radius:5px;cursor:pointer;min-width:70px}
+    .amount-option.active{background:var(--primary);color:#000;font-weight:bold}
+    .market-tabs{display:flex;gap:10px;margin-bottom:15px}
+    .market-tab{flex:1;padding:10px;text-align:center;background:rgba(255,255,255,.1);border-radius:5px;cursor:pointer}
+    .market-tab.active{background:var(--primary);color:#000;font-weight:bold}
+    .record-item{display:flex;justify-content:space-between;padding:12px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .record-profit{color:#0f0;font-weight:bold}
+    .record-loss{color:#f00;font-weight:bold}
+    .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.8);z-index:2000;align-items:center;justify-content:center}
+    .modal.active{display:flex}
+    .modal-content{background:var(--glass);border-radius:16px;padding:20px;margin:20px;width:100%;max-width:400px;backdrop-filter:blur(20px)}
+    .modal-actions{display:flex;gap:10px;margin-top:20px}
+    
+    /* 客服相关样式 */
+    .chat-container{height:400px;overflow-y:auto;margin-bottom:15px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px;background:rgba(0,0,0,.2)}
+    .message{margin-bottom:15px;padding:10px;border-radius:10px;max-width:80%}
+    .user-message{background:rgba(0,255,255,.2);margin-left:auto;text-align:right}
+    .bot-message{background:rgba(255,255,255,.1);margin-right:auto}
+    .chat-input-container{display:flex;gap:10px}
+    .chat-input{flex:1;padding:10px;border:none;border-radius:10px;background:rgba(255,255,255,.08);color:#fff}
+    .chat-send-btn{padding:10px 20px;border:none;border-radius:10px;background:var(--primary);color:#000;font-weight:bold;cursor:pointer}
+    .quick-questions{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+    .quick-question{padding:8px 12px;background:rgba(255,255,255,.1);border-radius:20px;font-size:12px;cursor:pointer;transition:.3s}
+    .quick-question:hover{background:rgba(0,255,255,.2)}
+    
+    /* 充值提现相关样式 */
+    .recharge-options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
+    .recharge-option{padding:15px;text-align:center;background:rgba(255,255,255,.1);border-radius:10px;cursor:pointer}
+    .recharge-option.active{background:var(--primary);color:#000;font-weight:bold}
+    .bank-card{background:rgba(255,255,255,.1);padding:15px;border-radius:10px;margin-bottom:15px}
+    .bank-card-header{display:flex;justify-content:space-between;margin-bottom:10px}
+    .bank-card-number{font-size:18px;letter-spacing:2px}
+    .bank-card-actions{display:flex;gap:10px;margin-top:10px}
+    .bank-card-action{flex:1;padding:8px;text-align:center;background:rgba(255,255,255,.1);border-radius:5px;cursor:pointer}
+    .auth-form{display:flex;flex-direction:column;gap:15px}
+    
+    /* 新增样式 - 网络状态提示 */
+    .network-status{position:fixed;top:0;left:0;right:0;background:#ff4444;color:white;text-align:center;padding:8px;z-index:9999;font-size:14px}
+    .network-status.online{background:#00a000}
+    
+    /* 新增样式 - 交易状态显示 */
+    .active-trades-container{background:rgba(0,0,0,.3);padding:10px;border-radius:5px;margin:10px 0}
+    .active-trade-item{padding:8px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between}
+    .active-trade-item:last-child{border-bottom:none}
+    .trade-timer{color:#0ff;font-weight:bold}
+    
+    /* 新增样式 - 余额显示 */
+    .balance-display{display:flex;justify-content:space-between;margin:10px 0}
+    .balance-item{text-align:center;flex:1}
+    .balance-label{font-size:12px;color:#aaa}
+    .balance-value{font-size:16px;font-weight:bold}
+  </style>
+</head>
+<body class="login-mode">
+  <!-- 网络状态提示条 -->
+  <div class="network-status hidden" id="network-status">网络连接失败，请检查网络设置</div>
+
+  <div class="container">
+    <!-- 登录页 -->
+    <div class="page active" id="login-page">
+      <div class="header">🔐 用户登录</div>
+      <div class="card">
+        <div class="form-group"><label>会员账号</label><input id="login-username" class="form-input" placeholder="请输入会员账号"></div>
+        <div class="form-group"><label>登录密码</label><input id="login-password" type="password" class="form-input" placeholder="请输入登录密码"></div>
+        <button class="btn login-btn" id="login-submit-btn">登录</button>
+        <div class="login-links">
+          <p>还没有账号？ <a href="#" id="goto-register-link">立即注册</a></p>
+          <p style="margin-top:10px">遇到问题？ <a href="#" id="goto-service-from-login">联系客服</a></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 注册页 -->
+    <div class="page" id="register-page">
+      <div class="header">🧬 注册账号</div>
+      <div class="card">
+        <div class="form-group"><label>会员账号</label><input id="register-username" class="form-input" placeholder="请输入会员账号"></div>
+        <div class="form-group"><label>真实姓名</label><input id="register-realname" class="form-input" placeholder="请输入真实姓名"></div>
+        <div class="form-group"><label>手机号码</label><input id="register-phone" type="tel" class="form-input" placeholder="请输入手机号码" maxlength="11"></div>
+        <div class="form-group"><label>密码设置</label><input id="register-password" type="password" class="form-input" placeholder="请设置登录密码"></div>
+        <div class="form-group"><label>确定密码</label><input id="register-confirm-password" type="password" class="form-input" placeholder="请再次输入密码"></div>
+        <button class="btn register-btn" id="register-submit-btn">确定</button>
+        <div class="register-links"><p>已有账号？ <a href="#" id="back-to-login-link">返回登录</a></p></div>
+      </div>
+    </div>
+
+    <!-- 首页 -->
+    <div class="page" id="home-page">
+      <div class="header">量子交易平台</div>
+      <div class="card">
+        <div style="height:80px;background:linear-gradient(90deg,#ff00ff,#00ffff);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:15px;font-weight:bold">新用户充值优惠100%</div>
+        <div class="chart-container">K线图区域 - 当前产品价格走势</div>
+        <h3>热门产品</h3>
+        <div id="home-products"></div>
+        <div style="margin-top:20px">
+          <h3>平台公告</h3>
+          <div style="background:rgba(0,0,0,.3);padding:10px;border-radius:5px;margin-top:10px">
+            <div style="color:#ff9900;font-weight:bold">系统维护通知</div>
+            <div style="font-size:14px;margin-top:5px">平台将于今晚23:00-24:00进行系统维护，期间交易功能可能短暂不可用。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 行情页 -->
+    <div class="page" id="market-page">
+      <div class="header">行情中心</div>
+      <div class="card">
+        <div class="market-tabs">
+          <div class="market-tab active" data-category="forex">外汇</div>
+          <div class="market-tab" data-category="metal">贵金属</div>
+          <div class="market-tab" data-category="crypto">加密货币</div>
+        </div>
+        <div id="market-products"></div>
+      </div>
+    </div>
+
+    <!-- 交易页 -->
+    <div class="page" id="trade-page">
+      <div class="header">交易中心</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px"><h3 id="current-product">EUR/USD</h3><div class="btn" style="width:auto;padding:5px 15px" id="switch-product-btn">切换产品</div></div>
+        
+        <!-- 进行中交易状态显示区域 -->
+        <div class="active-trades-container" id="active-trades-container" style="display:none">
+          <h4>进行中交易</h4>
+          <div id="active-trades-list"></div>
+        </div>
+        
+        <div class="chart-container">K线图 - EUR/USD 实时走势</div>
+        <div style="background:rgba(0,0,0,.3);padding:15px;border-radius:10px;margin:15px 0">
+          <div>投入金额</div>
+          <div class="amount-options"><div class="amount-option" data-amount="100">100</div><div class="amount-option" data-amount="500">500</div><div class="amount-option" data-amount="1000">1000</div><div class="amount-option" data-amount="5000">5000</div></div>
+          <input type="number" class="form-input" placeholder="输入金额" id="trade-amount" min="100" step="100">
+          <div class="balance-display">
+            <div class="balance-item">
+              <div class="balance-label">总余额</div>
+              <div class="balance-value" id="total-balance">¥0.00</div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-label">可用余额</div>
+              <div class="balance-value" id="available-balance">¥0.00</div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-label">冻结金额</div>
+              <div class="balance-value" id="frozen-balance">¥0.00</div>
+            </div>
+          </div>
+          <div class="time-options"><div class="time-option active" data-time="120">120秒</div><div class="time-option" data-time="300">300秒</div><div class="time-option" data-time="900">900秒</div></div>
+          <div class="trade-actions"><button class="trade-action trade-buy" id="buy-btn">买涨</button><button class="trade-action trade-sell" id="sell-btn">买跌</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 客服页 -->
+    <div class="page" id="service-page">
+      <div class="header">在线客服</div>
+      <div class="card">
+        <div class="chat-container" id="chat-container">
+          <div class="message bot-message">
+            <div>您好！我是量子交易平台客服助手，请问有什么可以帮助您的？</div>
+            <div style="font-size:12px;color:#aaa;margin-top:5px">刚刚</div>
+          </div>
+        </div>
+        <div class="chat-input-container">
+          <input type="text" class="chat-input" id="chat-input" placeholder="请输入您的问题...">
+          <button class="chat-send-btn" id="chat-send-btn">发送</button>
+        </div>
+        <div class="quick-questions">
+          <div class="quick-question" data-question="如何充值？">如何充值？</div>
+          <div class="quick-question" data-question="如何提现？">如何提现？</div>
+          <div class="quick-question" data-question="交易规则是什么？">交易规则是什么？</div>
+          <div class="quick-question" data-question="如何实名认证？">如何实名认证？</div>
+          <div class="quick-question" data-question="忘记密码怎么办？">忘记密码怎么办？</div>
+          <div class="quick-question" data-question="联系人工客服">联系人工客服</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div class="page" id="account-page">
+      <div class="header">个人中心</div>
+      <div class="card">
+        <div style="text-align:center;padding:20px 0">
+          <div style="font-size:24px;font-weight:bold" id="main-balance">¥0.00</div>
+          <div class="balance-display" style="margin:10px 0">
+            <div class="balance-item">
+              <div class="balance-label">可用余额</div>
+              <div class="balance-value" id="account-available-balance">¥0.00</div>
+            </div>
+            <div class="balance-item">
+              <div class="balance-label">冻结金额</div>
+              <div class="balance-value" id="account-frozen-balance">¥0.00</div>
+            </div>
+          </div>
+          <div>实名状态: <span id="auth-status">未认证</span></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="btn" id="recharge-btn">充值中心</div><div class="btn" id="withdraw-btn">提现中心</div><div class="btn" id="auth-btn">实名认证</div><div class="btn" id="bank-btn">银行卡管理</div><div class="btn" id="record-btn">交易记录</div><div class="btn" id="service-btn">在线客服</div></div>
+        <button class="btn btn-danger" style="margin-top:20px" id="logout-btn">退出登录</button>
+      </div>
+    </div>
+
+    <!-- 充值页面 -->
+    <div class="page" id="recharge-page">
+      <div class="header">充值中心</div>
+      <div class="card">
+        <div>充值金额</div>
+        <div class="recharge-options">
+          <div class="recharge-option" data-amount="100">¥100</div>
+          <div class="recharge-option" data-amount="500">¥500</div>
+          <div class="recharge-option" data-amount="1000">¥1000</div>
+          <div class="recharge-option" data-amount="5000">¥5000</div>
+          <div class="recharge-option" data-amount="10000">¥10000</div>
+          <div class="recharge-option" data-amount="custom">自定义</div>
+        </div>
+        <input type="number" class="form-input" placeholder="输入充值金额" id="recharge-amount" min="100">
+        <div>支付方式</div>
+        <div style="margin:10px 0">
+          <div style="display:flex;align-items:center;margin-bottom:10px"><input type="radio" name="payment" id="alipay" checked><label for="alipay" style="margin-left:10px">支付宝</label></div>
+          <div style="display:flex;align-items:center;margin-bottom:10px"><input type="radio" name="payment" id="wechat"><label for="wechat" style="margin-left:10px">微信支付</label></div>
+          <div style="display:flex;align-items:center"><input type="radio" name="payment" id="bank"><label for="bank" style="margin-left:10px">银行卡</label></div>
+        </div>
+        <button class="btn" id="recharge-submit-btn">确认充值</button>
+      </div>
+    </div>
+
+    <!-- 提现页面 -->
+    <div class="page" id="withdraw-page">
+      <div class="header">提现中心</div>
+      <div class="card">
+        <div class="balance-display">
+          <div class="balance-item">
+            <div class="balance-label">总余额</div>
+            <div class="balance-value" id="withdraw-total-balance">¥0.00</div>
+          </div>
+          <div class="balance-item">
+            <div class="balance-label">可用余额</div>
+            <div class="balance-value" id="withdraw-available-balance">¥0.00</div>
+          </div>
+        </div>
+        <div>提现金额</div>
+        <input type="number" class="form-input" placeholder="输入提现金额" id="withdraw-amount" min="100">
+        <div>到账银行卡</div>
+        <select class="form-input" id="withdraw-bank">
+          <option value="">请选择银行卡</option>
+        </select>
+        <div style="margin:15px 0">
+          <div style="display:flex;align-items:center"><input type="checkbox" id="agree-terms"><label for="agree-terms" style="margin-left:10px">我已阅读并同意《提现协议》</label></div>
+        </div>
+        <button class="btn" id="withdraw-submit-btn">确认提现</button>
+      </div>
+    </div>
+
+    <!-- 实名认证页面 -->
+    <div class="page" id="auth-page">
+      <div class="header">实名认证</div>
+      <div class="card">
+        <div class="auth-form">
+          <div class="form-group"><label>真实姓名</label><input id="auth-realname" class="form-input" placeholder="请输入真实姓名"></div>
+          <div class="form-group"><label>身份证号码</label><input id="auth-idcard" class="form-input" placeholder="请输入身份证号码" maxlength="18"></div>
+          <div class="form-group"><label>身份证正面</label><input type="file" id="auth-front" class="form-input"></div>
+          <div class="form-group"><label>身份证反面</label><input type="file" id="auth-back" class="form-input"></div>
+          <button class="btn" id="submit-auth-btn">提交认证</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 银行卡管理页面 -->
+    <div class="page" id="bank-page">
+      <div class="header">银行卡管理</div>
+      <div class="card">
+        <div id="bank-cards-list">
+          <!-- 银行卡列表将在这里动态生成 -->
+        </div>
+        <button class="btn" id="add-bank-btn" style="margin-top:15px">添加银行卡</button>
+      </div>
+    </div>
+
+    <!-- 交易记录页面 -->
+    <div class="page" id="record-page">
+      <div class="header">交易记录</div>
+      <div class="card">
+        <div style="display:flex;gap:10px;margin-bottom:15px">
+          <div class="btn" style="width:auto;padding:5px 15px" data-type="all">全部</div>
+          <div class="btn" style="width:auto;padding:5px 15px" data-type="profit">盈利</div>
+          <div class="btn" style="width:auto;padding:5px 15px" data-type="loss">亏损</div>
+        </div>
+        <div id="trade-records-list">
+          <!-- 交易记录将在这里动态生成 -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav hidden" id="nav">
+      <div class="nav-item" data-page="home-page"><div>🏠</div><div>首页</div></div>
+      <div class="nav-item" data-page="market-page"><div>📈</div><div>行情</div></div>
+      <div class="nav-item" data-page="trade-page"><div>💹</div><div>交易</div></div>
+      <div class="nav-item" data-page="service-page"><div>🤖</div><div>客服</div></div>
+      <div class="nav-item" data-page="account-page"><div>👤</div><div>我的</div></div>
+    </div>
+
+    <!-- 模态框 - 修复ID冲突问题 -->
+    <div class="modal" id="trade-confirm-modal"><div class="modal-content"><h3>确认交易</h3><div id="trade-confirm-details"></div><div class="modal-actions"><button class="btn" style="background:#666" id="cancel-trade-btn">取消</button><button class="btn" id="confirm-trade-modal-btn">确认交易</button></div></div></div>
+    <div class="modal" id="trade-result-modal"><div class="modal-content"><h3>交易结果</h3><div id="trade-result-details"></div><div class="modal-actions"><button class="btn" id="close-result-btn">确定</button></div></div></div>
+    <div class="modal" id="logout-confirm-modal"><div class="modal-content"><h3>确认退出</h3><p>您确定要退出登录吗？</p><div class="modal-actions"><button class="btn" style="background:#666" id="cancel-logout-btn">取消</button><button class="btn btn-danger" id="confirm-logout-btn">确定退出</button></div></div></div>
+    <div class="modal" id="recharge-confirm-modal"><div class="modal-content"><h3>确认充值</h3><div id="recharge-confirm-details"></div><div class="modal-actions"><button class="btn" style="background:#666" id="cancel-recharge-btn">取消</button><button class="btn" id="confirm-recharge-modal-btn">确认充值</button></div></div></div>
+    <div class="modal" id="withdraw-confirm-modal"><div class="modal-content"><h3>确认提现</h3><div id="withdraw-confirm-details"></div><div class="modal-actions"><button class="btn" style="background:#666" id="cancel-withdraw-btn">取消</button><button class="btn" id="confirm-withdraw-modal-btn">确认提现</button></div></div></div>
+  </div>
+
+  <script>
+    /* ========== API配置 ========== */
+    const API_BASE_URL = 'https://your-backend.onrender.com/api';//后台API地址
+
+    /* ========== 数据 ========== */
+    let userData={
+      isLoggedIn:false,userId:null,username:'',realName:'',phone:'',balance:0,frozenBalance:0,authStatus:0,bankCards:[],tradeRecords:[],rechargeRecords:[],activeTrades:[]
+    };
+    const products={
+      forex:[
+        {id:1,name:'EUR/USD',price:1.0832,change:0.25,changeType:'up'},
+        {id:2,name:'GBP/USD',price:1.265,change:-0.12,changeType:'down'},
+        {id:3,name:'USD/JPY',price:149.8,change:0.08,changeType:'up'},
+        {id:4,name:'AUD/USD',price:0.632,change:-0.05,changeType:'down'}
+      ],
+      metal:[
+        {id:5,name:'XAU/USD',price:1987.5,change:0.45,changeType:'up'},
+        {id:6,name:'XAG/USD',price:22.85,change:0.32,changeType:'up'}
+      ],
+      crypto:[
+        {id:7,name:'BTC/USD',price:43520,change:1.2,changeType:'up'},
+        {id:8,name:'ETH/USD',price:2380,change:-0.45,changeType:'down'},
+        {id:9,name:'USDT',price:1,change:0,changeType:'up'}
+      ]
+    };
+    const backendConfig={
+      winRates:{120:{buy:0.6,sell:0.4},300:{buy:0.55,sell:0.45},900:{buy:0.5,sell:0.5}},
+      profitRates:{'EUR/USD':0.15,'GBP/USD':0.18,'XAU/USD':0.25,'BTC/USD':0.35}
+    };
+
+    // 客服问答库
+    const customerServiceAnswers = {
+      "如何充值？": "充值流程：1. 进入'我的'页面 2. 点击'充值中心' 3. 选择充值金额和支付方式 4. 确认充值。目前支持支付宝、微信支付和银行卡充值。",
+      "如何提现？": "提现流程：1. 进入'我的'页面 2. 点击'提现中心' 3. 输入提现金额 4. 选择到账银行卡 5. 确认提现。提现一般1-3个工作日到账。",
+      "交易规则是什么？": "交易规则：1. 选择交易产品和方向（买涨/买跌）2. 设置交易金额和时间 3. 等待交易结果。交易时间可选择120秒、300秒或900秒。",
+      "如何实名认证？": "实名认证流程：1. 进入'我的'页面 2. 点击'实名认证' 3. 填写真实姓名和身份证号 4. 上传身份证正反面照片 5. 提交认证。认证通常需要1-2个工作日审核。",
+      "忘记密码怎么办？": "如果忘记密码，请联系人工客服重置密码。您可以通过客服页面联系人工客服，提供注册时使用的手机号和身份证信息进行验证。",
+      "联系人工客服": "正在为您转接人工客服，请稍候... 您也可以直接拨打客服热线：400-123-4567，服务时间：每天9:00-18:00。"
+    };
+
+    /* ========== 网络状态检测 ========== */
+    let isOnline = navigator.onLine;
+    function updateNetworkStatus() {
+      const statusEl = document.getElementById('network-status');
+      if (isOnline) {
+        statusEl.classList.add('hidden');
+      } else {
+        statusEl.classList.remove('hidden');
+        statusEl.textContent = '网络连接失败，请检查网络设置';
+      }
+    }
+
+    window.addEventListener('online', () => {
+      isOnline = true;
+      updateNetworkStatus();
+      // 网络恢复时同步数据
+      if (userData.isLoggedIn) {
+        syncUserBalance();
+        loadTradeRecordsFromServer();
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      isOnline = false;
+      updateNetworkStatus();
+    });
+
+    /* ========== API请求函数 ========== */
+    async function apiRequest(url, options = {}) {
+      if (!isOnline) {
+        return { error: '网络连接失败，请检查网络设置' };
+      }
+      
+      const token = localStorage.getItem('token');
+      const defaultOptions = {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': token ? `Bearer ${token}` : ''
+        }
+      };
+      
+      const mergedOptions = {
+        ...defaultOptions,
+        ...options,
+        headers: {
+          ...defaultOptions.headers,
+          ...options.headers
+        }
+      };
+      
+      try {
+        const response = await fetch(`${API_BASE_URL}${url}`, mergedOptions);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('API请求错误:', error);
+        return { error: '网络连接失败，请检查网络设置' };
+      }
+    }
+
+    /* ========== 页面切换 ========== */
+    function showPage(pageId){
+      const protected=['home-page','market-page','trade-page','service-page','account-page','recharge-page','withdraw-page','auth-page','bank-page','record-page'];
+      if(protected.includes(pageId)&&!userData.isLoggedIn){alert('请先登录');showPage('login-page');return;}
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      document.getElementById(pageId).classList.add('active');
+      if(userData.isLoggedIn){
+        document.querySelectorAll('.nav-item').forEach(nav=>nav.classList.remove('active'));
+        if(!pageId.includes('-page')||pageId==='account-page'){const navItem=document.querySelector(`.nav-item[data-page="${pageId}"]`);if(navItem)navItem.classList.add('active');}
+        document.getElementById('nav').classList.remove('hidden');document.body.classList.remove('login-mode');
+      }else{document.getElementById('nav').classList.add('hidden');document.body.classList.add('login-mode');}
+      if(pageId==='home-page'||pageId==='market-page')loadProducts(pageId);
+      if(pageId==='record-page')loadTradeRecords('all');
+      if(pageId==='bank-page')loadBankCards();
+      if(pageId==='service-page')initChat();
+      if(pageId==='trade-page')updateActiveTradesDisplay();
+      updateBalanceDisplay();
+    }
+
+    /* ========== 工具 ========== */
+    function showModal(id){document.getElementById(id).classList.add('active')}
+    function closeModal(id){document.getElementById(id).classList.remove('active')}
+    
+    function updateBalanceDisplay(){
+      const total = userData.balance;
+      const frozen = userData.frozenBalance || 0;
+      const available = total - frozen;
+      
+      // 更新总余额显示
+      ['main-balance', 'withdraw-total-balance', 'total-balance'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.textContent=`¥${total.toFixed(2)}`;
+      });
+      
+      // 更新可用余额显示
+      ['withdraw-available-balance', 'available-balance', 'account-available-balance', 'trade-balance'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.textContent=`¥${available.toFixed(2)}`;
+      });
+      
+      // 更新冻结余额显示
+      ['frozen-balance', 'account-frozen-balance'].forEach(id=>{
+        const el=document.getElementById(id);if(el)el.textContent=`¥${frozen.toFixed(2)}`;
+      });
+    }
+
+    /* ========== 输入验证 ========== */
+    function validatePhone(phone) {
+      return /^1[3-9]\d{9}$/.test(phone);
+    }
+    
+    function validateIdCard(idCard) {
+      return /^\d{17}[\dXx]$/.test(idCard);
+    }
+    
+    function validateAmount(amount, min = 100, max = null) {
+      if (isNaN(amount) || amount < min) return false;
+      if (max !== null && amount > max) return false;
+      return true;
+    }
+
+    /* ========== 登录 ========== */
+    async function handleLogin(){
+      const u=document.getElementById('login-username').value.trim(),p=document.getElementById('login-password').value.trim();
+      if(!u||!p){alert('请输入账号和密码');return;}
+      const btn=document.getElementById('login-submit-btn');btn.textContent='登录中...';btn.disabled=true;
+      
+      try {
+        const result = await apiRequest('/login', {
+          method: 'POST',
+          body: JSON.stringify({ username: u, password: p })
+        });
+        
+        if (result.error) {
+          alert(result.error);
+        } else {
+          localStorage.setItem('token', result.token);
+          userData = { ...userData, ...result.user, isLoggedIn: true };
+          localStorage.setItem('userData', JSON.stringify(userData));
+          showPage('home-page');
+          initBalanceSync();
+          loadTradeRecordsFromServer();
+          alert('登录成功！');
+        }
+      } catch (error) {
+        alert('登录失败，请检查网络连接');
+      } finally {
+        btn.textContent='登录';btn.disabled=false;
+      }
+    }
+
+    /* ========== 注册 ========== */
+    async function handleRegister(){
+      const u=document.getElementById('register-username').value.trim(),
+            n=document.getElementById('register-realname').value.trim(),
+            ph=document.getElementById('register-phone').value.trim(),
+            p=document.getElementById('register-password').value,
+            cp=document.getElementById('register-confirm-password').value;
+      
+      // 输入验证
+      if(!u){alert('请输入会员账号');return;}
+      if(!n){alert('请输入真实姓名');return;}
+      if(!validatePhone(ph)){alert('请输入正确的手机号码');return;}
+      if(p.length<6){alert('密码长度至少6位');return;}
+      if(p!==cp){alert('两次输入的密码不一致');return;}
+      
+      const btn=document.getElementById('register-submit-btn');btn.textContent='注册中...';btn.disabled=true;
+      
+      try {
+        const result = await apiRequest('/register', {
+          method: 'POST',
+          body: JSON.stringify({ 
+            username: u, 
+            realName: n, 
+            phone: ph, 
+            password: p 
+          })
+        });
+        
+        if (result.error) {
+          alert(result.error);
+        } else {
+          alert('注册成功！请登录');
+          showPage('login-page');
+        }
+      } catch (error) {
+        alert('注册失败，请检查网络连接');
+      } finally {
+        btn.textContent='确定';btn.disabled=false;
+      }
+    }
+
+    /* ========== 余额同步 ========== */
+    let balanceInterval=null;
+    function initBalanceSync(){if(!userData.isLoggedIn)return;syncUserBalance();balanceInterval=setInterval(syncUserBalance,30000);}
+    
+    async function syncUserBalance(){
+      if(!userData.isLoggedIn)return;
+      try {
+        const result = await apiRequest('/user/balance');
+        if (!result.error && result.balance !== undefined) {
+          userData.balance = result.balance;
+          userData.frozenBalance = result.frozenBalance || 0;
+          updateBalanceDisplay();
+          localStorage.setItem('userData', JSON.stringify(userData));
+        }
+      } catch (error) {
+        console.log('余额同步失败，使用本地数据');
+      }
+    }
+
+    /* ========== 产品加载 ========== */
+    function loadProducts(page){
+      const container=page==='home-page'?document.getElementById('home-products'):document.getElementById('market-products');container.innerHTML='';
+      let list=[];
+      if(page==='home-page')list=[...products.forex.slice(0,2),...products.metal.slice(0,1),...products.crypto.slice(0,1)];
+      else{const tab=document.querySelector('.market-tab.active')?.dataset.category||'forex';list=products[tab];}
+      list.forEach(pr=>{
+        const d=document.createElement('div');d.className='product-item';d.innerHTML=`
+          <div class="product-info"><div class="product-name">${pr.name}</div><div class="product-price">${pr.price}</div><div class="product-change ${pr.changeType}">${pr.changeType==='up'?'↑':'↓'} ${Math.abs(pr.change)}%</div></div>
+          <div class="trade-buttons"><button class="trade-btn buy-up" onclick="quickTrade('${pr.name}','buy')">买涨</button><button class="trade-btn buy-down" onclick="quickTrade('${pr.name}','sell')">买跌</button></div>`;container.appendChild(d);
+      });
+    }
+    function quickTrade(p,t){if(!userData.isLoggedIn){alert('请先登录');showPage('login-page');return;}showPage('trade-page');document.getElementById('current-product').textContent=p;}
+
+    /* ========== 交易功能 - 修复交易锁和余额机制 ========== */
+    let tradeLock=false;
+
+    function confirmTrade(type){
+      if(tradeLock)return;
+      if(!userData.isLoggedIn){alert('请先登录');showPage('login-page');return;}
+      
+      // 检查是否有进行中的交易
+      if(userData.activeTrades && userData.activeTrades.length > 0){
+        alert('有交易正在进行中，请等待完成后再发起新交易');
+        return;
+      }
+      
+      const product=document.getElementById('current-product').textContent;
+      const time=document.querySelector('.time-option.active').dataset.time;
+      const amountInput = document.getElementById('trade-amount').value;
+      const amount=parseFloat(amountInput);
+      
+      // 输入验证
+      if(!validateAmount(amount, 100, userData.balance - userData.frozenBalance)){
+        alert(`交易金额必须在100元到${userData.balance - userData.frozenBalance}元之间`);
+        return;
+      }
+      
+      tradeLock=true;
+      const details=document.getElementById('trade-confirm-details');
+      details.innerHTML=`<p>产品: <strong>${product}</strong></p><p>方向: <strong>${type==='buy'?'买涨':'买跌'}</strong></p><p>金额: <strong>¥${amount}</strong></p><p>时间: <strong>${time}秒</strong></p><p style="color:#ff9900;font-size:14px;margin-top:10px">*投资有风险，交易需谨慎</p>`;
+      
+      document.getElementById('confirm-trade-modal-btn').onclick=()=>{
+        closeModal('trade-confirm-modal');
+        executeTrade(product,type,time,amount);
+      };
+      
+      showModal('trade-confirm-modal');
+      setTimeout(()=>tradeLock=false,1000);
+    }
+
+    async function executeTrade(p,t,time,amount){
+      // 预授权机制：冻结金额而不是直接扣款
+      userData.frozenBalance += amount;
+      updateBalanceDisplay();
+      
+      // 创建交易记录
+      const tradeId = Date.now().toString();
+      const trade = {
+        id: tradeId,
+        product: p,
+        type: t,
+        time: parseInt(time),
+        amount: amount,
+        startTime: new Date(),
+        remainingTime: parseInt(time)
+      };
+      
+      // 添加到进行中交易队列
+      if (!userData.activeTrades) userData.activeTrades = [];
+      userData.activeTrades.push(trade);
+      
+      // 更新显示
+      updateActiveTradesDisplay();
+      
+      // 发送交易请求到后台
+      try {
+        const result = await apiRequest('/trade/execute', {
+          method: 'POST',
+          body: JSON.stringify({
+            product: p,
+            type: t,
+            time: time,
+            amount: amount,
+            tradeId: tradeId
+          })
+        });
+        
+        if (result.error) {
+          // 交易失败，解冻金额
+          userData.frozenBalance -= amount;
+          userData.activeTrades = userData.activeTrades.filter(t => t.id !== tradeId);
+          updateBalanceDisplay();
+          updateActiveTradesDisplay();
+          alert('交易失败: ' + result.error);
+          return;
+        }
+      } catch (error) {
+        console.log('交易请求失败，使用模拟交易');
+      }
+      
+      // 开始倒计时
+      const interval = setInterval(() => {
+        const tradeIndex = userData.activeTrades.findIndex(t => t.id === tradeId);
+        if (tradeIndex === -1) {
+          clearInterval(interval);
+          return;
+        }
+        
+        userData.activeTrades[tradeIndex].remainingTime--;
+        updateActiveTradesDisplay();
+        
+        if (userData.activeTrades[tradeIndex].remainingTime <= 0) {
+          clearInterval(interval);
+          finishTrade(tradeId);
+        }
+      }, 1000);
+      
+      // 保存交易状态
+      trade.interval = interval;
+      localStorage.setItem('userData', JSON.stringify(userData));
+    }
+
+    async function finishTrade(tradeId) {
+      const tradeIndex = userData.activeTrades.findIndex(t => t.id === tradeId);
+      if (tradeIndex === -1) return;
+      
+      const trade = userData.activeTrades[tradeIndex];
+      const winRate = backendConfig.winRates[trade.time][trade.type];
+      const profitRate = backendConfig.profitRates[trade.product] || 0.2;
+      const isWin = Math.random() < winRate;
+      const profitAmount = isWin ? Math.floor(trade.amount * profitRate) : Math.floor(trade.amount * 0.8);
+      
+      // 完成交易：实际扣款或退款
+      userData.frozenBalance -= trade.amount;
+      if (isWin) {
+        userData.balance += profitAmount;
+      } else {
+        userData.balance -= profitAmount;
+      }
+      
+      const record = {
+        product: trade.product,
+        type: trade.type === 'buy' ? '买涨' : '买跌',
+        time: trade.time + '秒',
+        amount: profitAmount,
+        profit: isWin,
+        date: new Date().toLocaleString(),
+        tradeId: tradeId
+      };
+      
+      userData.tradeRecords.unshift(record);
+      userData.activeTrades.splice(tradeIndex, 1);
+      
+      // 保存交易记录到服务器
+      try {
+        await apiRequest('/trade/record', {
+          method: 'POST',
+          body: JSON.stringify(record)
+        });
+        
+        // 同步余额到服务器
+        await apiRequest('/user/update-balance', {
+          method: 'POST',
+          body: JSON.stringify({
+            balance: userData.balance,
+            frozenBalance: userData.frozenBalance
+          })
+        });
+      } catch (error) {
+        console.log('交易记录保存失败，使用本地存储');
+      }
+      
+      localStorage.setItem('userData', JSON.stringify(userData));
+      updateBalanceDisplay();
+      updateActiveTradesDisplay();
+      
+      if(document.getElementById('record-page').classList.contains('active')) loadTradeRecords('all');
+      
+      // 显示交易结果
+      alert(`交易完成！\n产品: ${trade.product}\n方向: ${trade.type === 'buy' ? '买涨' : '买跌'}\n结果: ${isWin ? '盈利' : '亏损'} ¥${profitAmount}\n余额: ¥${userData.balance.toFixed(2)}`);
+    }
+
+    function updateActiveTradesDisplay() {
+      const container = document.getElementById('active-trades-container');
+      const list = document.getElementById('active-trades-list');
+      
+      if (!userData.activeTrades || userData.activeTrades.length === 0) {
+        container.style.display = 'none';
+        return;
+      }
+      
+      container.style.display = 'block';
+      list.innerHTML = '';
+      
+      userData.activeTrades.forEach(trade => {
+        const item = document.createElement('div');
+        item.className = 'active-trade-item';
+        item.innerHTML = `
+          <div>
+            <div>${trade.product} - ${trade.type === 'buy' ? '买涨' : '买跌'}</div>
+            <div style="font-size:12px;color:#aaa">金额: ¥${trade.amount}</div>
+          </div>
+          <div class="trade-timer">${trade.remainingTime}秒</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    /* ========== 客服功能 ========== */
+    function initChat() {
+      const chatContainer = document.getElementById('chat-container');
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const message = input.value.trim();
+      
+      if (!message) return;
+      
+      // 添加用户消息
+      addMessageToChat(message, 'user');
+      input.value = '';
+      
+      // 发送消息到后台
+      try {
+        const result = await apiRequest('/customer-service/message', {
+          method: 'POST',
+          body: JSON.stringify({ message: message, userId: userData.userId })
+        });
+        
+        if (result.reply) {
+          addMessageToChat(result.reply, 'bot');
+        } else {
+          // 如果没有后台回复，使用本地回复
+          let reply = "抱歉，我暂时无法回答这个问题，请稍后联系人工客服。";
+          for (const [question, answer] of Object.entries(customerServiceAnswers)) {
+            if (message.includes(question) || question.includes(message)) {
+              reply = answer;
+              break;
+            }
+          }
+          addMessageToChat(reply, 'bot');
+        }
+      } catch (error) {
+        // 网络错误时使用本地回复
+        let reply = "抱歉，我暂时无法回答这个问题，请稍后联系人工客服。";
+        for (const [question, answer] of Object.entries(customerServiceAnswers)) {
+          if (message.includes(question) || question.includes(message)) {
+            reply = answer;
+            break;
+          }
+        }
+        addMessageToChat(reply, 'bot');
+      }
+    }
+
+    function addMessageToChat(message, sender) {
+      const chatContainer = document.getElementById('chat-container');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${sender}-message`;
+      
+      const now = new Date();
+      const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+      
+      messageDiv.innerHTML = `
+        <div>${message}</div>
+        <div style="font-size:12px;color:#aaa;margin-top:5px">${timeString}</div>
+      `;
+      
+      chatContainer.appendChild(messageDiv);
+      chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    /* ========== 充值功能 ========== */
+    async function handleRecharge() {
+      const amountInput = document.getElementById('recharge-amount');
+      const amount = parseFloat(amountInput.value);
+      
+      if (!validateAmount(amount, 100)) {
+        alert('充值金额必须大于等于100元');
+        return;
+      }
+      
+      const paymentMethod = document.querySelector('input[name="payment"]:checked').nextElementSibling.textContent;
+      
+      const details = document.getElementById('recharge-confirm-details');
+      details.innerHTML = `
+        <p>充值金额: <strong>¥${amount}</strong></p>
+        <p>支付方式: <strong>${paymentMethod}</strong></p>
+        <p style="color:#ff9900;font-size:14px;margin-top:10px">*充值成功后金额将立即到账</p>
+      `;
+      
+      document.getElementById('confirm-recharge-modal-btn').onclick = async () => {
+        closeModal('recharge-confirm-modal');
+        
+        try {
+          const result = await apiRequest('/recharge', {
+            method: 'POST',
+            body: JSON.stringify({
+              amount: amount,
+              paymentMethod: paymentMethod
+            })
+          });
+          
+          if (result.error) {
+            alert(result.error);
+          } else {
+            userData.balance += amount;
+            updateBalanceDisplay();
+            localStorage.setItem('userData', JSON.stringify(userData));
+            alert(`充值成功！¥${amount}已到账`);
+            showPage('account-page');
+          }
+        } catch (error) {
+          // 如果后台不可用，使用本地处理
+          userData.balance += amount;
+          updateBalanceDisplay();
+          localStorage.setItem('userData', JSON.stringify(userData));
+          alert(`充值成功！¥${amount}已到账`);
+          showPage('account-page');
+        }
+      };
+      
+      showModal('recharge-confirm-modal');
+    }
+
+    /* ========== 提现功能 ========== */
+    async function handleWithdraw() {
+      const amountInput = document.getElementById('withdraw-amount');
+      const amount = parseFloat(amountInput.value);
+      const bankSelect = document.getElementById('withdraw-bank');
+      const selectedBank = bankSelect.value;
+      const agreeTerms = document.getElementById('agree-terms').checked;
+      
+      if (!validateAmount(amount, 100, userData.balance - userData.frozenBalance)) {
+        alert(`提现金额必须在100元到${userData.balance - userData.frozenBalance}元之间`);
+        return;
+      }
+      
+      if (!selectedBank) {
+        alert('请选择提现银行卡');
+        return;
+      }
+      
+      if (!agreeTerms) {
+        alert('请同意提现协议');
+        return;
+      }
+      
+      const details = document.getElementById('withdraw-confirm-details');
+      details.innerHTML = `
+        <p>提现金额: <strong>¥${amount}</strong></p>
+        <p>到账银行卡: <strong>${selectedBank}</strong></p>
+        <p style="color:#ff9900;font-size:14px;margin-top:10px">*提现申请已提交，预计1-3个工作日到账</p>
+      `;
+      
+      document.getElementById('confirm-withdraw-modal-btn').onclick = async () => {
+        closeModal('withdraw-confirm-modal');
+        
+        try {
+          const result = await apiRequest('/withdraw', {
+            method: 'POST',
+            body: JSON.stringify({
+              amount: amount,
+              bank: selectedBank
+            })
+          });
+          
+          if (result.error) {
+            alert(result.error);
+          } else {
+            userData.balance -= amount;
+            updateBalanceDisplay();
+            localStorage.setItem('userData', JSON.stringify(userData));
+            alert(`提现申请已提交，¥${amount}将在1-3个工作日内到账`);
+            showPage('account-page');
+          }
+        } catch (error) {
+          // 如果后台不可用，使用本地处理
+          userData.balance -= amount;
+          updateBalanceDisplay();
+          localStorage.setItem('userData', JSON.stringify(userData));
+          alert(`提现申请已提交，¥${amount}将在1-3个工作日内到账`);
+          showPage('account-page');
+        }
+      };
+      
+      showModal('withdraw-confirm-modal');
+    }
+
+    /* ========== 银行卡管理 ========== */
+    function loadBankCards() {
+      const container = document.getElementById('bank-cards-list');
+      container.innerHTML = '';
+      
+      if (userData.bankCards.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:20px;color:#aaa">暂无银行卡，请添加</div>';
+        return;
+      }
+      
+      userData.bankCards.forEach((card, index) => {
+        const cardDiv = document.createElement('div');
+        cardDiv.className = 'bank-card';
+        cardDiv.innerHTML = `
+          <div class="bank-card-header">
+            <div style="font-weight:bold">${card.bankName}</div>
+            <div>${card.cardType}</div>
+          </div>
+          <div class="bank-card-number">**** **** **** ${card.cardNumber.slice(-4)}</div>
+          <div style="margin-top:10px">持卡人: ${card.holderName}</div>
+          <div class="bank-card-actions">
+            <div class="bank-card-action" onclick="setDefaultCard(${index})">设为默认</div>
+            <div class="bank-card-action" onclick="deleteCard(${index})" style="background:rgba(255,0,0,.2)">删除</div>
+          </div>
+        `;
+        container.appendChild(cardDiv);
+      });
+    }
+
+    async function addBankCard() {
+      // 模拟添加银行卡
+      const newCard = {
+        bankName: '中国银行',
+        cardType: '储蓄卡',
+        cardNumber: '6217********1234',
+        holderName: userData.realName || '张**'
+      };
+      
+      try {
+        const result = await apiRequest('/bank-card/add', {
+          method: 'POST',
+          body: JSON.stringify(newCard)
+        });
+        
+        if (!result.error) {
+          userData.bankCards.push(newCard);
+          localStorage.setItem('userData', JSON.stringify(userData));
+          loadBankCards();
+          alert('银行卡添加成功');
+        }
+      } catch (error) {
+        // 如果后台不可用，使用本地处理
+        userData.bankCards.push(newCard);
+        localStorage.setItem('userData', JSON.stringify(userData));
+        loadBankCards();
+        alert('银行卡添加成功');
+      }
+    }
+
+    function setDefaultCard(index) {
+      // 将指定索引的银行卡设为默认
+      const defaultCard = userData.bankCards[index];
+      userData.bankCards.splice(index, 1);
+      userData.bankCards.unshift(defaultCard);
+      localStorage.setItem('userData', JSON.stringify(userData));
+      loadBankCards();
+      alert('默认银行卡设置成功');
+    }
+
+    function deleteCard(index) {
+      if (confirm('确定要删除这张银行卡吗？')) {
+        userData.bankCards.splice(index, 1);
+        localStorage.setItem('userData', JSON.stringify(userData));
+        loadBankCards();
+        alert('银行卡删除成功');
+      }
+    }
+
+    /* ========== 交易记录 - 修复数据持久化 ========== */
+    async function loadTradeRecordsFromServer() {
+      if (!userData.isLoggedIn) return;
+      
+      try {
+        const result = await apiRequest('/trade/records');
+        if (!result.error && result.records) {
+          userData.tradeRecords = result.records;
+          localStorage.setItem('userData', JSON.stringify(userData));
+          if (document.getElementById('record-page').classList.contains('active')) {
+            loadTradeRecords('all');
+          }
+        }
+      } catch (error) {
+        console.log('获取交易记录失败，使用本地数据');
+      }
+    }
+
+    async function loadTradeRecords(type) {
+      const container = document.getElementById('trade-records-list');
+      container.innerHTML = '';
+      
+      let records = userData.tradeRecords;
+      
+      if (type === 'profit') {
+        records = records.filter(record => record.profit);
+      } else if (type === 'loss') {
+        records = records.filter(record => !record.profit);
+      }
+      
+      if (records.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:20px;color:#aaa">暂无交易记录</div>';
+        return;
+      }
+      
+      records.forEach(record => {
+        const recordDiv = document.createElement('div');
+        recordDiv.className = 'record-item';
+        recordDiv.innerHTML = `
+          <div>
+            <div style="font-weight:bold">${record.product} - ${record.type}</div>
+            <div style="font-size:12px;color:#aaa">${record.date}</div>
+          </div>
+          <div class="${record.profit ? 'record-profit' : 'record-loss'}">
+            ${record.profit ? '+' : '-'}¥${record.amount}
+          </div>
+        `;
+        container.appendChild(recordDiv);
+      });
+    }
+
+    /* ========== 实名认证 ========== */
+    async function handleAuthSubmit() {
+      const realname = document.getElementById('auth-realname').value.trim();
+      const idcard = document.getElementById('auth-idcard').value.trim();
+      
+      if (!realname) {
+        alert('请输入真实姓名');
+        return;
+      }
+      
+      if (!validateIdCard(idcard)) {
+        alert('请输入正确的身份证号码');
+        return;
+      }
+      
+      try {
+        const result = await apiRequest('/auth/submit', {
+          method: 'POST',
+          body: JSON.stringify({
+            realName: realname,
+            idCard: idcard
+          })
+        });
+        
+        if (result.error) {
+          alert(result.error);
+        } else {
+          userData.authStatus = 1;
+          userData.realName = realname;
+          localStorage.setItem('userData', JSON.stringify(userData));
+          document.getElementById('auth-status').textContent = '已认证';
+          alert('实名认证提交成功，等待审核');
+          showPage('account-page');
+        }
+      } catch (error) {
+        // 如果后台不可用，使用本地处理
+        userData.authStatus = 1;
+        userData.realName = realname;
+        localStorage.setItem('userData', JSON.stringify(userData));
+        document.getElementById('auth-status').textContent = '已认证';
+        alert('实名认证提交成功，等待审核');
+        showPage('account-page');
+      }
+    }
+
+    /* ========== 事件绑定 ========== */
+    document.addEventListener('DOMContentLoaded',()=>{
+      // 初始化网络状态
+      updateNetworkStatus();
+      
+      const saved=localStorage.getItem('userData');
+      const token = localStorage.getItem('token');
+      
+      // 如果有token，尝试自动登录
+      if (token && saved) {
+        const d=JSON.parse(saved);
+        userData = { ...userData, ...d, isLoggedIn: true };
+        showPage('home-page');
+        initBalanceSync();
+        loadTradeRecordsFromServer();
+        
+        // 恢复进行中交易的倒计时
+        if (userData.activeTrades && userData.activeTrades.length > 0) {
+          userData.activeTrades.forEach(trade => {
+            if (trade.remainingTime > 0) {
+              const interval = setInterval(() => {
+                const tradeIndex = userData.activeTrades.findIndex(t => t.id === trade.id);
+                if (tradeIndex === -1) {
+                  clearInterval(interval);
+                  return;
+                }
+                
+                userData.activeTrades[tradeIndex].remainingTime--;
+                updateActiveTradesDisplay();
+                
+                if (userData.activeTrades[tradeIndex].remainingTime <= 0) {
+                  clearInterval(interval);
+                  finishTrade(trade.id);
+                }
+              }, 1000);
+              
+              trade.interval = interval;
+            }
+          });
+        }
+      } else if (saved) {
+        const d=JSON.parse(saved);
+        if(d.isLoggedIn){
+          userData=d;
+          showPage('home-page');
+          initBalanceSync();
+        } else {
+          showPage('login-page');
+        }
+      } else {
+        showPage('login-page');
+      }
+      
+      // 所有事件绑定
+      document.getElementById('login-submit-btn').addEventListener('click',handleLogin);
+      document.getElementById('register-submit-btn').addEventListener('click',handleRegister);
+      document.getElementById('goto-register-link').addEventListener('click',e=>{e.preventDefault();showPage('register-page')});
+      document.getElementById('back-to-login-link').addEventListener('click',e=>{e.preventDefault();showPage('login-page')});
+      document.getElementById('goto-service-from-login').addEventListener('click',e=>{e.preventDefault();showPage('service-page')});
+      document.querySelectorAll('.nav-item').forEach(nav=>nav.addEventListener('click',function(){const p=this.dataset.page;if(!userData.isLoggedIn){alert('请先登录');showPage('login-page');return;}showPage(p)}));
+      document.getElementById('switch-product-btn').addEventListener('click',()=>showPage('market-page'));
+      document.getElementById('buy-btn').addEventListener('click',()=>confirmTrade('buy'));
+      document.getElementById('sell-btn').addEventListener('click',()=>confirmTrade('sell'));
+      document.getElementById('recharge-btn').addEventListener('click',()=>showPage('recharge-page'));
+      document.getElementById('withdraw-btn').addEventListener('click',()=>showPage('withdraw-page'));
+      document.getElementById('auth-btn').addEventListener('click',()=>showPage('auth-page'));
+      document.getElementById('bank-btn').addEventListener('click',()=>showPage('bank-page'));
+      document.getElementById('record-btn').addEventListener('click',()=>showPage('record-page'));
+      document.getElementById('service-btn').addEventListener('click',()=>showPage('service-page'));
+      document.getElementById('logout-btn').addEventListener('click',()=>showModal('logout-confirm-modal'));
+      document.getElementById('cancel-logout-btn').addEventListener('click',()=>closeModal('logout-confirm-modal'));
+      document.getElementById('confirm-logout-btn').addEventListener('click',()=>{
+        userData={isLoggedIn:false,userId:null,username:'',realName:'',phone:'',balance:0,frozenBalance:0,authStatus:0,bankCards:[],tradeRecords:[],rechargeRecords:[],activeTrades:[]};
+        if(balanceInterval){clearInterval(balanceInterval);balanceInterval=null;}
+        if(userData.activeTrades){userData.activeTrades.forEach(t=>clearInterval(t.interval));}
+        localStorage.removeItem('userData');
+        localStorage.removeItem('token');
+        showPage('login-page');closeModal('logout-confirm-modal');alert('已安全退出');
+      });
+      document.getElementById('cancel-trade-btn').addEventListener('click',()=>closeModal('trade-confirm-modal'));
+      document.getElementById('close-result-btn').addEventListener('click',()=>closeModal('trade-result-modal'));
+      document.querySelectorAll('.market-tab').forEach(tab=>tab.addEventListener('click',function(){document.querySelectorAll('.market-tab').forEach(t=>t.classList.remove('active'));this.classList.add('active');loadProducts('market-page')}));
+      document.querySelectorAll('.amount-option').forEach(opt=>opt.addEventListener('click',function(){document.querySelectorAll('.amount-option').forEach(o=>o.classList.remove('active'));this.classList.add('active');const v=this.dataset.amount;document.getElementById('trade-amount').value=v==='all'?Math.floor(userData.balance - userData.frozenBalance):v}));
+      document.querySelectorAll('.time-option').forEach(opt=>opt.addEventListener('click',function(){document.querySelectorAll('.time-option').forEach(o=>o.classList.remove('active'));this.classList.add('active')}));
+      document.getElementById('trade-amount').addEventListener('input',function(){const v=parseFloat(this.value);if(!isNaN)this.value=Math.floor(v)});
+      
+      // 客服相关事件
+      document.getElementById('chat-send-btn').addEventListener('click', sendMessage);
+      document.getElementById('chat-input').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') sendMessage();
+      });
+      document.querySelectorAll('.quick-question').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const question = this.getAttribute('data-question');
+          addMessageToChat(question, 'user');
+          
+          setTimeout(() => {
+            const answer = customerServiceAnswers[question] || "抱歉，我暂时无法回答这个问题，请稍后联系人工客服。";
+            addMessageToChat(answer, 'bot');
+          }, 1000 + Math.random() * 2000);
+        });
+      });
+      
+      // 充值相关事件
+      document.querySelectorAll('.recharge-option').forEach(opt => {
+        opt.addEventListener('click', function() {
+          document.querySelectorAll('.recharge-option').forEach(o => o.classList.remove('active'));
+          this.classList.add('active');
+          
+          const amount = this.getAttribute('data-amount');
+          if (amount !== 'custom') {
+            document.getElementById('recharge-amount').value = amount;
+          } else {
+            document.getElementById('recharge-amount').value = '';
+            document.getElementById('recharge-amount').focus();
+          }
+        });
+      });
+      document.getElementById('recharge-submit-btn').addEventListener('click', handleRecharge);
+      document.getElementById('cancel-recharge-btn').addEventListener('click', () => closeModal('recharge-confirm-modal'));
+      
+      // 提现相关事件
+      document.getElementById('withdraw-submit-btn').addEventListener('click', handleWithdraw);
+      document.getElementById('cancel-withdraw-btn').addEventListener('click', () => closeModal('withdraw-confirm-modal'));
+      
+      // 银行卡相关事件
+      document.getElementById('add-bank-btn').addEventListener('click', addBankCard);
+      
+      // 交易记录筛选
+      document.querySelectorAll('#record-page .btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const type = this.getAttribute('data-type');
+          loadTradeRecords(type);
+        });
+      });
+      
+      // 实名认证事件
+      document.getElementById('submit-auth-btn').addEventListener('click', handleAuthSubmit);
+      
+      // 输入验证
+      document.getElementById('register-phone').addEventListener('input', function() {
+        const value = this.value;
+        if (value.length > 11) {
+          this.value = value.slice(0, 11);
+        }
+      });
+      
+      document.getElementById('auth-idcard').addEventListener('input', function() {
+        const value = this.value;
+        if (value.length > 18) {
+          this.value = value.slice(0, 18);
+        }
+      });
+      
+      updateBalanceDisplay();loadProducts('home-page');loadTradeRecords('all');
+    });
+  </script>
+</body>
+</html>
